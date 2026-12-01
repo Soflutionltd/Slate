@@ -17,7 +17,7 @@ Source: `main` holds the source up to 0.3.130. Later versions were built from wo
 
 - **Built-in assistant that acts on the open document**: reads, searches, edits, reorders pages. Providers: Anthropic, OpenAI, Google Gemini, Mistral, xAI, OpenRouter, and local Ollama and LM Studio.
 - **API keys move to the system keychain.** Earlier versions kept the key in a plain file.
-- 16 more tools for connected AIs (forms, comments, bookmarks, pages, page numbers, header and footer, watermark, page preview, search, redo). Deleting pages, saving and adding a watermark wait for your approval in Slate.
+- 16 more tools for connected AIs (forms, comments, bookmarks, pages, page numbers, header and footer, watermark, page preview, search, redo). The release note named three actions that wait for your approval in Slate (deleting pages, saving, adding a watermark). The code of 0.3.155 asks before six: those three, plus page numbers, header or footer, and replacing bookmarks.
 - Local agents: Claude Code, Codex and Gemini CLI can be started from Slate.
 - Save writes to a temporary file and renames it, so a file is never half written.
 - Thumbnails and pages of large files are drawn by the native engine.
