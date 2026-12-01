@@ -32,10 +32,10 @@ This page describes **Slate 0.3.155**, the latest release (2026-10-15). Where a 
 
 ## Before you install
 
-- **License.** GNU AGPL-3.0-or-later ([LICENSE](LICENSE)). You may use, study, modify and share Slate. If you distribute a modified version, or let others use one over a network, you must offer them its source under the same license.
-- **What gets installed.** One application of about 100 MB (40 MB download). It contains the main program, the PDFium library (`libpdfium.dylib`), and two helper programs: `alto-mcp` (an MCP server for AI clients, started only by such a client) and `slate-ocr` (Apple Vision OCR, started only when you run OCR).
-- **Signature.** The macOS build is signed with the Apple Developer ID `Soflution ltd (TB8CC687M3)`. The release script submits the app and the disk image to Apple notarization and stops if Gatekeeper does not report them as notarized. That was read in the script; the published files were not re-checked for this page. You can check yours: `spctl -a -vv /Applications/Slate.app`.
-- **It checks for updates on its own.** While Slate is running, it requests a small file from GitHub 4 seconds after launch and then **every 15 seconds**. There is no setting to turn the check off. When a newer version exists, Slate shows a prompt. It downloads and installs only if you accept, or without asking if you switched on "Automatic updates" in Settings (off by default). The download is verified against a minisign public key built into the app before it is installed.
+- **License.** GNU AGPL-3.0-or-later ([LICENSE](LICENSE)). You may use, study, modify and share Slate. If you distribute a modified version, or let others use one over a network, you must offer them its source under the same license. This is a summary, not the terms: read the license.
+- **What gets installed.** One application, downloaded as `Slate.dmg` (43.6 MB for 0.3.155, from the release page; the archive used by the updater is 40.5 MB). It contains the main program, the PDFium library (`libpdfium.dylib`), and two helper programs: `alto-mcp` (an MCP server for AI clients, started only by such a client) and `slate-ocr` (Apple Vision OCR, started only when you run OCR).
+- **Signature.** The macOS build is signed with the Apple Developer ID `Soflution ltd (TB8CC687M3)`. The release script builds a universal app (Apple Silicon and Intel), submits the app and the disk image to Apple notarization, and stops if Gatekeeper does not report them as notarized. Both points were read in the script; they were not re-checked on the published files for this page. You can check yours: `spctl -a -vv /Applications/Slate.app`.
+- **It checks for updates on its own.** While Slate is running, it requests a small file from GitHub **every 15 seconds**: a native loop starts 4 seconds after launch, and the interface runs its own check 3.5 seconds after launch, every 15 seconds, and each time the window comes back to the foreground. There is no setting to turn the check off. When a newer version exists, Slate shows a prompt. It downloads and installs only if you accept, or without asking once "Automatic updates" is on. That option is off by default; it is switched on from Settings, and also by the "update automatically" button of the prompt itself. The download is verified against a minisign public key built into the app before it is installed.
 - **Nothing runs when Slate is closed.** No login item, no daemon, no scheduled job.
 - **It can load fonts from Google.** When you edit text, Slate may request the font from `fonts.googleapis.com` by family name. There is no setting to turn that off. Details under [Your data](#your-data).
 - **One maintainer, no outside audit.** No security firm has reviewed Slate, and no performance measurement has been published. Releases are frequent (166 between June and October 2026) and each one is checked by the maintainer alone. See [SECURITY.md](SECURITY.md).
@@ -93,7 +93,17 @@ Everything in this section was read in the source of 0.3.155. Limits are listed 
 - **The unit is one line.** There is no paragraph reflow. A new line cannot be inserted inside existing text.
 - Some edits are refused: a character that the PDF's embedded font does not contain, text in an encoding Slate does not handle, an encrypted document, text that spans several objects or columns.
 - You can add new text blocks, with font, size, color, bold, italic, underline and alignment, and move, resize, duplicate or delete blocks.
-- **Edited pages can lose their text.** When you save, a page that Slate cannot rewrite as vector content is replaced by an image of the page (PNG at three times screen resolution). That applies to pages with a rotated block, mixed formatting inside a block, a font loaded from Google Fonts, a moved or added image, a placed signature, or OCR text of low confidence. On those pages text is no longer selectable or searchable, and the file gets larger. Pages you did not touch are kept as they were.
+- **Edited pages can lose their text, and Slate does not warn you when it happens.** When you save, an edited page is rewritten as vector content only if every change on it qualifies and no signature was placed on it. Otherwise the whole page is replaced by an image of itself, rendered at scale 3 (216 dpi). On such a page text is no longer selectable or searchable, and the file gets larger. Cases read in the code (`canVectorEditBlock` and `exportStrategyForPage` in `app.js`), not a complete list:
+  - an image was moved, resized, hidden or added;
+  - a signature was placed on the page;
+  - a block is rotated, or has mixed formatting inside it;
+  - an existing block was moved or resized without its text being changed;
+  - a block uses a font loaded from Google Fonts that is not available to the native engine;
+  - an added block is empty or smaller than 4 points;
+  - an OCR block was changed and its confidence is under 70 %;
+  - the code's own classification also lists resized blocks and blocks where original glyphs are kept next to changed ones.
+
+  Two fallbacks go further. If the vector step fails, every edited page is flattened. If the combined step fails as well, **every page of the document** is flattened, including pages you did not touch. Otherwise untouched pages are kept as they were. Compare the saved file with the original when selectable text matters.
 - Undo and redo, with a history panel. The history of a file is kept for 30 days.
 
 ### Images and signatures
@@ -153,9 +163,9 @@ There is no setting that makes every tool ask first. A model can be misled by te
 
 Details of each path:
 
-- **Built-in assistant.** Requests go from Slate to the provider you chose. The model is told the file name, the page count and the current page; document content is sent when the model calls a tool. API keys are stored in the system keychain (service `com.soflution.slate.ai`). When the assistant panel opens, Slate looks for Ollama and LM Studio on `127.0.0.1`.
+- **Built-in assistant.** Requests go from Slate to the provider you chose. The model is told the file name, the page count and the current page; document content is sent when the model calls a tool. API keys are stored in the system keychain (service `com.soflution.slate.ai`). For OpenRouter, "Connect" opens `openrouter.ai/auth` in your browser, waits for the answer on a temporary listener at `127.0.0.1` (random port, path `/callback`), then exchanges the code for a key with a request to `openrouter.ai/api/v1/auth/keys` and stores that key in the keychain. When the assistant panel opens, Slate looks for Ollama and LM Studio on `127.0.0.1`.
 - **Local agents.** Slate starts the agent's adapter with `npx`, which downloads it from the npm registry at a pinned version on first use (`@agentclientprotocol/claude-agent-acp@0.88.0`, `@agentclientprotocol/codex-acp@2.1.1`, `@google/gemini-cli@0.63.0`). To give the agent its tools, Slate opens an HTTP server on `127.0.0.1`, on a random port, which stays open until the app quits. It requires a random 40-character token created at each launch, and refuses requests that carry an `Origin` header (web pages).
-- **"Connect an AI".** Slate opens a WebSocket to `https://slate-mcp.antoinep-templates.workers.dev`, a Cloudflare Worker operated by the publisher, and keeps it open while the option is on. The AI client talks to that server over OAuth; you authorize it by typing a 6-digit code that Slate shows for 10 minutes. Every tool call and every result, including document text and page images, passes through this server. From reading its source, the relay stores a hash of the device secret, OAuth grants and the tool list, and does not store tool calls or results; Cloudflare request logging is enabled on it. The relay's source is in this repository only on the branch `wip/undo-delete-page` (folder `mcp-relay`), not on `main`. You can list and revoke connected AIs in the same settings panel.
+- **"Connect an AI".** Slate opens a WebSocket to `https://slate-mcp.antoinep-templates.workers.dev`, a Cloudflare Worker operated by the publisher, and keeps it open while the option is on. The AI client talks to that server over OAuth; you authorize it by typing a 6-digit code that Slate shows for 10 minutes. Every tool call and every result, including document text and page images, passes through this server. From reading its source, the relay stores a hash of the device secret, OAuth grants and the tool list, and does not store tool calls or results; Cloudflare request logging is enabled on it. The relay's source is in this repository only on the branch `wip/undo-delete-page` (folder `mcp-relay`), not on `main`. An authorized AI receives an access token valid 1 hour and a refresh token valid 180 days, so it stays connected for up to 180 days after its last refresh unless you revoke it. You can list and revoke connected AIs in the same settings panel.
 - **`alto-mcp`.** A separate program inside the app bundle, started by the MCP client over stdio. It does not talk to the Slate window. It works on files by path, with the rights of your user account: read text, merge, split, rotate, delete and extract pages, replace text, edit a region, replace, insert or delete images, redact, set metadata, stamp, compress, protect, straighten and OCR. It has no confirmation step of its own: the permission prompt of your MCP client is the only gate. "Connect Claude Desktop" adds an entry named `alto-pdf` to `~/Library/Application Support/Claude/claude_desktop_config.json`.
 
 ## Your data
@@ -166,8 +176,9 @@ Details of each path:
 
 | When | To | What is sent |
 | --- | --- | --- |
-| 4 s after launch, then every 15 s while running | `github.com` (release file `latest.json`) | An HTTP request. GitHub sees your IP address and that Slate is running. Nothing about your documents |
+| From 3.5 s after launch, then every 15 s while running, and when the window returns to the foreground | `github.com` (release file `latest.json`) | An HTTP request. GitHub sees your IP address and that Slate is running. Nothing about your documents |
 | You accept an update, or automatic updates are on | `github.com` | Download of the new version |
+| You click "Connect" for OpenRouter | `openrouter.ai` (in your browser, then from Slate) | An OAuth authorization code and its verifier; OpenRouter returns an API key |
 | You select or edit a text block, pick a web font, export, or run OCR font matching | `fonts.googleapis.com`, then `fonts.gstatic.com` | The **name of a font family**, which can be the name of the font used in your PDF. Google sees your IP address. Only eight common families are never requested; a font installed on your computer can still be requested |
 | The assistant panel opens | `127.0.0.1:11434` and `127.0.0.1:1234` | A probe for Ollama and LM Studio, on your computer only |
 | You use an AI feature | The provider you chose, npm, or the relay | See [AI features](#ai-features) |
@@ -211,7 +222,8 @@ Notes and highlights live only in the app's storage. Export them (as a JSON file
 
 - **Nothing has been measured or audited by a third party.** There is no published benchmark of opening or rendering speed, and no outside security review.
 - **Windows and Linux are behind.** Their last builds are 0.3.130. The update file of later releases lists macOS only, so those builds stay at 0.3.130. The Windows installer and the Linux AppImage are not code-signed. On Linux, OCR needs `tesseract` installed; on Windows, "Print" only opens the file in the default PDF application.
-- **Edited pages may become images** (see [Edit text](#edit-text)).
+- **The release pages of 0.3.131 to 0.3.155 show a Windows download link that does not work.** The release script writes that link into every release; no Windows file exists for those versions.
+- **Edited pages may become images, without a warning** (see [Edit text](#edit-text)).
 - **Notes and highlights are not PDF annotations.**
 - **No backup of the original file** is made when you save, and Slate keeps no versions.
 - **Existing digital signatures are not checked or protected.**
@@ -224,7 +236,7 @@ Notes and highlights live only in the app's storage. Export them (as a JSON file
 
 ## Source and releases
 
-- `main` contains the source of **0.3.130**. The source of 0.3.131 to 0.3.155 is on the branch [`wip/rattrapage-0.3.155`](https://github.com/Soflutionltd/Slate/tree/wip/rattrapage-0.3.155), which has not been merged. This page describes 0.3.155 from that branch.
+- `main` contains the source of **0.3.130**. The source of 0.3.131 to 0.3.155 is on the branch [`wip/rattrapage-0.3.155`](https://github.com/Soflutionltd/Slate/tree/wip/rattrapage-0.3.155), which has not been merged. This page describes 0.3.155 from that branch. That branch has no `LICENSE` or `NOTICE` file, and its own README is an older text that does not describe Slate: the license that applies is the one on `main` (AGPL-3.0-or-later, also declared in the `Cargo.toml` files of the branch).
 - Git tags from `v0.3.131` to `v0.3.155` point to commits of `main` that do not contain the source of those versions. Do not use them to rebuild a release.
 - macOS releases are built on the maintainer's computer with `scripts/release.sh`. The Windows and Linux builds were made by GitHub Actions.
 - Version history: [CHANGELOG.md](CHANGELOG.md).
@@ -236,11 +248,14 @@ Notes and highlights live only in the app's storage. Export them (as a JSON file
 | Shell | [Tauri 2](https://v2.tauri.app/), Rust, the system web view (WebKit on macOS) | MIT or Apache-2.0 |
 | Rendering, text extraction | [PDFium](https://pdfium.googlesource.com/pdfium/), prebuilt library | BSD-3-Clause and Apache-2.0 |
 | Structure edits, save | [lopdf](https://github.com/J-F-Liu/lopdf) (a patched copy on the 0.3.155 branch) | MIT |
-| Repair of damaged files | [MuPDF](https://mupdf.com/), compiled in | AGPL-3.0 |
+| Repair of damaged files | [MuPDF](https://mupdf.com/), compiled in. Its page renderer is in the code but only called from tests; thumbnails are drawn by PDFium | AGPL-3.0 |
 | Text layer, search, forms | [PDF.js](https://mozilla.github.io/pdf.js/) 5.x, bundled | Apache-2.0 |
 | Digital signature | underskrift, OpenSSL (static) | BSD-2-Clause, Apache-2.0 |
 | OCR | Apple Vision (macOS), Windows.Media.Ocr or Tesseract (Windows), Tesseract (Linux) | System components |
-| Bundled fonts | Liberation, Arimo, Tinos, Cousine | OFL-1.1, Apache-2.0 |
+| Image decoders and color management used by PDF.js | OpenJPEG, JBIG2 and qcms, as WebAssembly files shipped with PDF.js | Their license files are in `src-tauri/frontend-dist/vendor/wasm/` |
+| PDF.js script sandbox | QuickJS as WebAssembly, shipped with PDF.js. Present in the bundle; Slate turns PDF scripting off | MIT upstream; no license file for it in the bundle |
+| Bundled fonts | Liberation, Arimo, Tinos, Cousine; the Foxit standard fonts shipped with PDF.js | OFL-1.1, Apache-2.0; Foxit: see `vendor/standard_fonts/LICENSE_FOXIT` |
+| Icons | [Lucide](https://lucide.dev) glyphs, copied into the interface | ISC |
 | Interface | HTML, CSS and JavaScript without a framework | AGPL-3.0-or-later |
 
 The PDF code Slate adds on top of these libraries is in `crates/pdf-engine`. All the licenses above allow distribution inside an AGPL-3.0 program. The [NOTICE](NOTICE) file currently names PDFium and lopdf only.
