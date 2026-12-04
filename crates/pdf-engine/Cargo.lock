@@ -196,9 +196,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327"
 dependencies = [
  "iana-time-zone",
- "js-sys",
  "num-traits",
- "wasm-bindgen",
  "windows-link",
 ]
 
@@ -779,13 +777,12 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "pdfium-render"
-version = "0.9.3"
-source = "git+https://github.com/ajrcarey/pdfium-render?rev=0d7f99ad660317d5fd2e9df732db77764873a6d7#0d7f99ad660317d5fd2e9df732db77764873a6d7"
+version = "0.9.7"
+source = "git+https://github.com/ajrcarey/pdfium-render?rev=b4be0a68d50a3116f5e20363603090e01063a064#b4be0a68d50a3116f5e20363603090e01063a064"
 dependencies = [
  "bitflags 2.13.0",
  "bytemuck",
  "bytes",
- "chrono",
  "console_error_panic_hook",
  "console_log",
  "image",
