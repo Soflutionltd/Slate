@@ -450,10 +450,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c673075a2e0e5f4a1dde27ce9dee1ea4558c7ffe648f576438a20ca1d2acc4b0"
 dependencies = [
  "iana-time-zone",
- "js-sys",
  "num-traits",
  "serde",
- "wasm-bindgen",
  "windows-link 0.2.1",
 ]
 
@@ -2282,13 +2280,36 @@ version = "0.2.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f00b5dbd620d61dfdcb6007c9c1f6054ebd75319f163d886a9055cec1155073d"
 dependencies = [
- "jiff-static",
+ "jiff-static 0.2.24",
  "jiff-tzdb-platform",
  "log",
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "jiff"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"
+dependencies = [
+ "jiff-core",
+ "jiff-static 1.1.1",
+ "log",
+ "portable-atomic",
+ "portable-atomic-util",
+ "serde_core",
+]
+
+[[package]]
+name = "jiff-core"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c"
+dependencies = [
+ "log",
 ]
 
 [[package]]
@@ -2300,6 +2321,18 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.117",
+]
+
+[[package]]
+name = "jiff-static"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b"
+dependencies = [
+ "jiff-core",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2582,7 +2615,7 @@ dependencies = [
  "getrandom 0.3.4",
  "indexmap 2.14.0",
  "itoa",
- "jiff",
+ "jiff 0.2.24",
  "log",
  "md-5",
  "nom 8.0.0",
@@ -2614,7 +2647,7 @@ dependencies = [
  "getrandom 0.4.2",
  "indexmap 2.14.0",
  "itoa",
- "jiff",
+ "jiff 0.2.24",
  "log",
  "md-5",
  "nom 8.0.0",
@@ -3379,19 +3412,19 @@ dependencies = [
 
 [[package]]
 name = "pdfium-render"
-version = "0.9.3"
-source = "git+https://github.com/ajrcarey/pdfium-render?rev=0d7f99ad660317d5fd2e9df732db77764873a6d7#0d7f99ad660317d5fd2e9df732db77764873a6d7"
+version = "0.9.9"
+source = "git+https://github.com/ajrcarey/pdfium-render?rev=961941930463dd016ccce22014ba46c165da5a5d#961941930463dd016ccce22014ba46c165da5a5d"
 dependencies = [
  "bitflags 2.11.0",
  "bytemuck",
  "bytes",
- "chrono",
  "console_error_panic_hook",
  "console_log",
  "image",
  "itertools",
+ "jiff 1.1.1",
  "js-sys",
- "libloading 0.8.9",
+ "libloading 0.7.4",
  "log",
  "maybe-owned",
  "once_cell",
@@ -5093,6 +5126,17 @@ name = "syn"
 version = "2.0.117"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e665b8803e7b1d2a727f4023456bbbbe74da67099c585258af0ad9c5013b9b99"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "unicode-ident",
+]
+
+[[package]]
+name = "syn"
+version = "3.0.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
 dependencies = [
  "proc-macro2",
  "quote",
